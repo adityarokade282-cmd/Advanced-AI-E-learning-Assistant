@@ -1,0 +1,447 @@
+{
+  "name": "AI E-learning Assistant",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "656d33cc-55e7-4a95-8557-c6a6444726cb",
+      "name": "When clicking Execute",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "student_name",
+              "value": "Aditya",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "subject",
+              "value": "Artificial Intelligence",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "topic",
+              "value": "Introduction to AI",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "level",
+              "value": "Beginner",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "daily_study_time",
+              "value": "1 hour",
+              "type": "string"
+            },
+            {
+              "id": "a6",
+              "name": "learning_goal",
+              "value": "Understand the topic with simple explanations and practical exercises",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e8509be0-a964-442c-8ed5-dc2b70510a3b",
+      "name": "Student Learning Details",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent\n",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-goog-api-key",
+              "value": "YOUR_GEMINI_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"You are an AI tutor. Teach the student using simple explanations and practical examples. Student Name: {{$json.student_name}}, Subject: {{$json.subject}}, Topic: {{$json.topic}}, Level: {{$json.level}}, Learning Goal: {{$json.learning_goal}}\"\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "edf472b8-6135-4f93-9983-2dbd30b9fb7f",
+      "name": "Ask Gemini AI Tutor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "student_name",
+              "value": "={{ $('Student Learning Details').item.json.student_name }}",
+              "type": "string"
+            },
+            {
+              "id": "b2",
+              "name": "subject",
+              "value": "={{ $('Student Learning Details').item.json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "b3",
+              "name": "topic",
+              "value": "={{ $('Student Learning Details').item.json.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "b4",
+              "name": "ai_learning_guide",
+              "value": "={{ $json.candidates[0].content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "86c7f436-8c54-4ecf-a602-ac03ec5541e4",
+      "name": "Format Learning Guide",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-goog-api-key",
+              "value":"YOUR_GEMINI_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Create a quiz of 5 multiple choice questions. Subject: {{$json.subject}}. Topic: {{$json.topic}}. Level: {{$json.level}}. Student: {{$json.student_name}}. Include 4 options, correct answer and explanation for each question.\"\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"responseMimeType\": \"application/json\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        -32
+      ],
+      "id": "7cba0f7b-579c-4e4f-9c1f-81f937a751cb",
+      "name": "AI Quiz Generator",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a71c8efe-a925-4e5b-9034-c1273e41bbe6",
+              "name": "student_name",
+              "value": "={{ $('Student Learning Details').item.json.student_name }}",
+              "type": "string"
+            },
+            {
+              "id": "54692d91-6bd6-461d-aac6-012236a1b542",
+              "name": "subject",
+              "value": "={{ $('Student Learning Details').item.json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "d1199023-e0d2-4d5f-b07a-0b5f23681b85",
+              "name": "topic",
+              "value": "={{ $('Student Learning Details').item.json.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "ccdd16e3-bb63-49a6-a069-ea513b001e2e",
+              "name": "quiz_data",
+              "value": "={{ JSON.parse($json.candidates[0].content.parts[0].text) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1120,
+        -32
+      ],
+      "id": "c4f935d1-9575-4b5d-ae7f-de89bc2998a3",
+      "name": "Format Quiz"
+    },
+    {
+      "parameters": {
+        "sendTo": "adityarokade2004@gmail.com",
+        "subject": "=Your AI Learning Guide & Quiz – {{$json.topic}}",
+        "message": "=Hello {{$json.student_name}},  Your AI Learning Guide and Quiz are ready!  📚 Subject: {{$json.subject}}  📖 Topic: {{$json.topic}}  🎯 Your learning guide has been generated successfully.  📝 Your AI Quiz contains 5 multiple-choice questions with: - Four options per question - Correct answers - Explanations  Keep learning and improving your AI skills!  Best Regards, AI E-learning Assistant",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1344,
+        -32
+      ],
+      "id": "55a7faf9-3eef-4a6e-9f4d-b9287b5ea236",
+      "name": "Send Learning Guide & Quiz Email",
+      "webhookId": "40d9f9f8-5099-4431-a8a5-a59aae4bed77",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "WEO7xnBf5SZ6NsP2",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1aChMU5qOSTDFMRumt0OxsZElCNyiFVggK-RzRuAyl-o",
+          "mode": "list",
+          "cachedResultName": "aditya rokade ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aChMU5qOSTDFMRumt0OxsZElCNyiFVggK-RzRuAyl-o/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 348621672,
+          "mode": "list",
+          "cachedResultName": "Sheet3",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aChMU5qOSTDFMRumt0OxsZElCNyiFVggK-RzRuAyl-o/edit#gid=348621672"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "threadId",
+              "displayName": "threadId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "labelIds",
+              "displayName": "labelIds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "student_name",
+              "displayName": "student_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "quiz_data",
+              "displayName": "quiz_data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1568,
+        -32
+      ],
+      "id": "a64c7fbc-8432-4053-ada2-61de87e08a38",
+      "name": "Save Student Progress to Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "h3VMSJPDkBltzff2",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking Execute": {
+      "main": [
+        [
+          {
+            "node": "Student Learning Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Student Learning Details": {
+      "main": [
+        [
+          {
+            "node": "Ask Gemini AI Tutor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Gemini AI Tutor": {
+      "main": [
+        [
+          {
+            "node": "Format Learning Guide",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Learning Guide": {
+      "main": [
+        [
+          {
+            "node": "AI Quiz Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Quiz Generator": {
+      "main": [
+        [
+          {
+            "node": "Format Quiz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Quiz": {
+      "main": [
+        [
+          {
+            "node": "Send Learning Guide & Quiz Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Learning Guide & Quiz Email": {
+      "main": [
+        [
+          {
+            "node": "Save Student Progress to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Student Progress to Google Sheets": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "771b1549-b117-4ecb-a00c-eaa9716198c9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4894509123381504cfa6bb2028bcdde77c64aab6beb19aca5728ca6e916582c9"
+  },
+  "nodeGroups": [],
+  "id": "WgREvoaG6qgn7oId",
+  "tags": []
+}
